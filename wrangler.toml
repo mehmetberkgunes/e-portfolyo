@@ -1,0 +1,14 @@
+name = "e-portfolyo"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+routes = [
+  { pattern = "portfolyo.hangarquiz.com", custom_domain = true }
+]
+
+[[kv_namespaces]]
+binding = "WEEKS"
+id = "40f22e53036c47df8a887fb9c82b3406"
+
+[observability]
+enabled = true
