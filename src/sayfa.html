@@ -361,6 +361,7 @@ body.reader .fsnd{display:grid}
 <script type="application/json" id="static-data">__DATA__</script>
 <script type="application/json" id="extra-data">__EXTRA__</script>
 <script type="text/plain" id="cert-src">__CERT__</script>
+<script type="text/plain" id="snd-src">__SND__</script>
 <script>
 {
 const DATA=JSON.parse(document.getElementById('static-data').textContent);
@@ -563,7 +564,14 @@ function place(){
   ls.set('pg-pos',String(pg));
 }
 /* —— page-turn sound: paper rustle synthesized in the browser (no audio files) —— */
-const SFX={ctx:null,buf:null,unlocked:false,on:ls.get('snd')!=='0'};
+/* recorded page flip: "bookFlip1" from Kenney's RPG Audio pack (CC0, kenney.nl) */
+const SFX={ctx:null,buf:null,rec:undefined,unlocked:false,on:ls.get('snd')!=='0'};
+function loadRec(c){
+  if(SFX.rec!==undefined)return;SFX.rec=null;
+  try{const b64=document.getElementById('snd-src').textContent.trim(),bin=atob(b64),u=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    c.decodeAudioData(u.buffer,b=>{SFX.rec=b},()=>{SFX.rec=false})}catch(e){SFX.rec=false}
+}
 function sfxCtx(){
   if(SFX.ctx)return SFX.ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
   try{const c=new AC(),n=Math.floor(c.sampleRate*1.4),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
@@ -571,11 +579,20 @@ function sfxCtx(){
     SFX.ctx=c;SFX.buf=b}catch(e){return null}
   return SFX.ctx;
 }
-function unlockSound(){SFX.unlocked=true;const c=sfxCtx();if(c&&c.state==='suspended')c.resume().catch(()=>{})}
+function unlockSound(){SFX.unlocked=true;const c=sfxCtx();if(!c)return;loadRec(c);if(c.state==='suspended')c.resume().catch(()=>{})}
 addEventListener('pointerdown',unlockSound,{capture:true,passive:true});
+setTimeout(()=>{const c=sfxCtx();if(c)loadRec(c)},800);
 addEventListener('keydown',unlockSound,{capture:true});
 function turnSound(dir,dur=0.7,vol=1){
   if(!SFX.on||!SFX.unlocked)return;const c=sfxCtx();if(!c)return;
+  if(SFX.rec){try{
+    const t=c.currentTime+0.01,src=c.createBufferSource();src.buffer=SFX.rec;
+    src.playbackRate.value=(dur<0.4?1.18:0.94)+Math.random()*0.12;
+    const g=c.createGain();g.gain.value=(dur<0.4?0.45:0.85)*vol;src.connect(g);
+    if(c.createStereoPanner){const pn=c.createStereoPanner();pn.pan.value=dir>0?-0.15:0.15;g.connect(pn).connect(c.destination)}else g.connect(c.destination);
+    src.start(t);
+  }catch(e){}return}
+  if(SFX.rec!==false)return;
   try{
     const t=c.currentTime+0.01,out=c.destination;
     const src=c.createBufferSource();src.buffer=SFX.buf;src.playbackRate.value=0.85+Math.random()*0.3;

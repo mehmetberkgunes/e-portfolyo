@@ -6,6 +6,7 @@ https://portfolyo.hangarquiz.com — sayfaları çevrilen kitap biçiminde e-por
 - `src/haftalar-01-06.json` — Word belgesinden gelen 01–06. haftalar (metin değiştirilmez)
 - `src/ek-sohbet-dokumu.json` — Ek: Yapay Zekâ ile Program Geliştirme Çalışması (birebir sohbet dökümü)
 - `src/sertifika.jpg` — ders kapsamında alınan sertifika
+- `src/sayfa-sesi.mp3` — sayfa çevirme sesi: Kenney, *RPG Audio* paketinden "bookFlip1" (CC0, kenney.nl), kırpılıp seviyesi ayarlandı
 - `build.py` — bunları birleştirip `worker.js` üretir; Cloudflare `worker.js`'i yayımlar
 
 Sitede yazılan haftalık girdiler Cloudflare KV'de (`WEEKS`) durur, bu depoda değil.
