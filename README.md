@@ -10,3 +10,5 @@ https://portfolyo.hangarquiz.com — sayfaları çevrilen kitap biçiminde e-por
 
 Sitede yazılan haftalık girdiler Cloudflare KV'de (`WEEKS`) durur, bu depoda değil.
 Yazma anahtarı Cloudflare'de `EDIT_KEY` gizli değişkenidir; depoda yer almaz.
+
+Güncelleme: `main` dalına gönderilen her değişiklik Cloudflare Workers Builds ile otomatik yayımlanır.
